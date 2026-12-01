@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Windows 11 Light Mica / Fluent surface palette */
+  --bg-canvas: #f3f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafc;
+  --bg-sidebar: #eef2f7;
+  --bg-hover: rgba(15, 23, 42, 0.045);
+  --bg-selected: rgba(0, 103, 192, 0.1);
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #0067c0;
+  --accent-hover: #005a9e;
+  --accent-foreground: #ffffff;
+  --danger: #c42b1c;
+  --success: #0f7b0f;
+  --warning: #9d5d00;
+}
+
+.dark {
+  /* Windows 11 Dark Mica / Fluent surface palette */
+  --bg-canvas: #1c1e22;
+  --bg-surface: #23262b;
+  --bg-surface-alt: #2a2e34;
+  --bg-sidebar: #1f2227;
+  --bg-hover: rgba(255, 255, 255, 0.055);
+  --bg-selected: rgba(96, 205, 255, 0.14);
+  --border-subtle: #32363e;
+  --border-strong: #434852;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #4cc2ff;
+  --accent-hover: #70ceff;
+  --accent-foreground: #08131f;
+  --danger: #ff99a4;
+  --success: #6ccb5f;
+  --warning: #fce100;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-alt: var(--bg-surface-alt);
+  --color-sidebar: var(--bg-sidebar);
+  --color-hover: var(--bg-hover);
+  --color-selected: var(--bg-selected);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-foreground);
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* Subtle Windows 11 thin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
