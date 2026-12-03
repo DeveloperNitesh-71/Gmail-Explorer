@@ -3,9 +3,11 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabasePublicConfigured } from "@/lib/auth/session";
 import { sanitizeNextPath } from "@/lib/auth/validation";
+import { resolveRequestOrigin } from "@/lib/google/oauth";
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams, origin: rawUrlOrigin } = new URL(request.url);
+  const origin = resolveRequestOrigin(request) ?? rawUrlOrigin;
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
