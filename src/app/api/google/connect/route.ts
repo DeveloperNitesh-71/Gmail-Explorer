@@ -11,6 +11,7 @@ import {
   generateOAuthState,
   generatePkcePair,
   isGoogleOAuthConfigured,
+  resolveGoogleRedirectUri,
   signOAuthBindingCookie,
 } from "@/lib/google/oauth";
 
@@ -116,9 +117,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const redirectUri = resolveGoogleRedirectUri(request, env.GOOGLE_REDIRECT_URI);
   const authorizationUrl = buildGoogleAuthorizationUrl({
     clientId: env.GOOGLE_CLIENT_ID,
-    redirectUri: env.GOOGLE_REDIRECT_URI,
+    redirectUri,
     state,
     codeChallenge,
     loginHint,

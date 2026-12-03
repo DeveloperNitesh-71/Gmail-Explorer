@@ -114,6 +114,50 @@ export function verifyOAuthBindingCookie(
   }
 }
 
+const SAFE_HOST_PATTERN = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
+
+/**
+ * Resolves the external request origin from proxy headers or Host so Google OAuth
+ * callbacks stay aligned across localhost and live deployments.
+ */
+export function resolveRequestOrigin(request: Request): string | null {
+  const rawHost =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host")?.trim();
+
+  if (rawHost && SAFE_HOST_PATTERN.test(rawHost)) {
+    const rawProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      ?.toLowerCase();
+    const isLocalHost =
+      rawHost.startsWith("localhost") || rawHost.startsWith("127.0.0.1");
+    const proto =
+      rawProto === "http" || rawProto === "https"
+        ? rawProto
+        : isLocalHost
+          ? "http"
+          : "https";
+    return `${proto}://${rawHost}`;
+  }
+
+  try {
+    const parsed = new URL(request.url);
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveGoogleRedirectUri(
+  request: Request,
+  fallbackRedirectUri: string
+): string {
+  const origin = resolveRequestOrigin(request);
+  return origin ? `${origin}/api/google/callback` : fallbackRedirectUri;
+}
+
 export function buildGoogleAuthorizationUrl(params: {
   clientId: string;
   redirectUri: string;

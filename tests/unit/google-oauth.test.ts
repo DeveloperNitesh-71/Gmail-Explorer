@@ -5,6 +5,7 @@ import {
   buildGoogleAuthorizationUrl,
   generateOAuthState,
   generatePkcePair,
+  resolveGoogleRedirectUri,
   signOAuthBindingCookie,
   verifyOAuthBindingCookie,
 } from "@/lib/google/oauth";
@@ -69,6 +70,31 @@ describe("Google OAuth 2.0 PKCE & State Security", () => {
     for (const requiredScope of GOOGLE_OAUTH_SCOPES) {
       expect(scopes).toContain(requiredScope);
     }
+  });
+
+  it("resolves dynamic Google redirect URI for localhost and live forwarded hosts", () => {
+    const localReq = new Request("http://localhost:3000/api/google/connect", {
+      headers: { host: "localhost:3000" },
+    });
+    expect(
+      resolveGoogleRedirectUri(
+        localReq,
+        "http://localhost:3000/api/google/callback"
+      )
+    ).toBe("http://localhost:3000/api/google/callback");
+
+    const liveReq = new Request("http://internal/api/google/connect", {
+      headers: {
+        "x-forwarded-host": "gmail-explorer.vercel.app",
+        "x-forwarded-proto": "https",
+      },
+    });
+    expect(
+      resolveGoogleRedirectUri(
+        liveReq,
+        "http://localhost:3000/api/google/callback"
+      )
+    ).toBe("https://gmail-explorer.vercel.app/api/google/callback");
   });
 });
 

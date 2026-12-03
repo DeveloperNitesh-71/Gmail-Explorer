@@ -9,6 +9,8 @@ import {
   exchangeGoogleAuthCode,
   fetchGoogleUserInfo,
   isGoogleOAuthConfigured,
+  resolveGoogleRedirectUri,
+  resolveRequestOrigin,
   verifyOAuthBindingCookie,
 } from "@/lib/google/oauth";
 import {
@@ -33,7 +35,8 @@ function redirectWithCleanup(origin: string, path: string): NextResponse {
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams, origin: rawUrlOrigin } = new URL(request.url);
+  const origin = resolveRequestOrigin(request) ?? rawUrlOrigin;
   const oauthError = searchParams.get("error");
   const code = searchParams.get("code");
   const state = searchParams.get("state");
@@ -102,12 +105,16 @@ export async function GET(request: NextRequest) {
       { aad: user.id, hexKey: env.TOKEN_ENCRYPTION_KEY }
     );
 
+    const redirectUri = resolveGoogleRedirectUri(
+      request,
+      env.GOOGLE_REDIRECT_URI
+    );
     const tokens = await exchangeGoogleAuthCode({
       code,
       codeVerifier,
       clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
-      redirectUri: env.GOOGLE_REDIRECT_URI,
+      redirectUri,
     });
 
     const userInfo = await fetchGoogleUserInfo(tokens.access_token);
